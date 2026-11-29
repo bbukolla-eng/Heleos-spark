@@ -101,6 +101,11 @@ def copilot_check_success(check_runs, head_sha):
     return False
 
 
+def _check_run_names_another_head(run, head_sha):
+    run_sha = run.get("head_sha")
+    return bool(head_sha and run_sha and run_sha != head_sha)
+
+
 def evaluate(
     *,
     reviews,
@@ -120,9 +125,12 @@ def evaluate(
     # Amazon Q check-run success counts as acknowledgement even without a review comment.
     for run in _as_items(check_runs):
         name = (run.get("name") or "").strip()
-        if name == AMAZON_Q_CHECK and (run.get("conclusion") or "").lower() == "success":
-            flags["amazon_q"] = True
-            break
+        if name != AMAZON_Q_CHECK or (run.get("conclusion") or "").lower() != "success":
+            continue
+        if _check_run_names_another_head(run, head_sha):
+            continue
+        flags["amazon_q"] = True
+        break
     missing = [name for name in REQUIRED if not flags[name]]
     flags["missing"] = missing
     flags["all_ok"] = not missing
@@ -169,6 +177,8 @@ def should_ping_amazon_q(
         status = (run.get("status") or "").lower()
         conclusion = (run.get("conclusion") or "").lower()
         if name != AMAZON_Q_CHECK:
+            continue
+        if _check_run_names_another_head(run, head_sha):
             continue
         if conclusion == "success":
             return False

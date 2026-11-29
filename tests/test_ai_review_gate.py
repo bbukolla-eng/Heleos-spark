@@ -259,7 +259,14 @@ class AmazonQAdvisory(unittest.TestCase):
                 reviews=[],
                 issue_comments=[],
                 review_comments=[],
-                check_runs=[{"name": "Amazon Q Developer", "status": "in_progress", "conclusion": None}],
+                check_runs=[
+                    {
+                        "name": "Amazon Q Developer",
+                        "status": "in_progress",
+                        "conclusion": None,
+                        "head_sha": HEAD,
+                    }
+                ],
                 head_sha=HEAD,
                 head_since=SINCE,
             )
@@ -271,7 +278,14 @@ class AmazonQAdvisory(unittest.TestCase):
                 reviews=[],
                 issue_comments=[],
                 review_comments=[],
-                check_runs=[{"name": "Amazon Q Developer", "status": "queued", "conclusion": None}],
+                check_runs=[
+                    {
+                        "name": "Amazon Q Developer",
+                        "status": "queued",
+                        "conclusion": None,
+                        "head_sha": HEAD,
+                    }
+                ],
                 head_sha=HEAD,
                 head_since=SINCE,
             )
@@ -281,7 +295,80 @@ class AmazonQAdvisory(unittest.TestCase):
                 reviews=[],
                 issue_comments=[],
                 review_comments=[],
-                check_runs=[{"name": "Amazon Q Developer", "status": "completed", "conclusion": "failure"}],
+                check_runs=[
+                    {
+                        "name": "Amazon Q Developer",
+                        "status": "completed",
+                        "conclusion": "failure",
+                        "head_sha": HEAD,
+                    }
+                ],
+                head_sha=HEAD,
+                head_since=SINCE,
+            )
+        )
+
+    def test_a_check_from_another_head_does_not_count(self):
+        stale_success = {
+            "name": "Amazon Q Developer",
+            "conclusion": "success",
+            "status": "completed",
+            "head_sha": "old",
+        }
+        current_success = {
+            "name": "Amazon Q Developer",
+            "conclusion": "success",
+            "status": "completed",
+            "head_sha": HEAD,
+        }
+        stale_only = evaluate(
+            reviews=[
+                review("chatgpt-codex-connector[bot]", commit_id=HEAD),
+                review("copilot-pull-request-reviewer[bot]", commit_id=HEAD),
+            ],
+            check_runs=[stale_success],
+        )
+        self.assertFalse(stale_only["amazon_q"])
+        both = evaluate(
+            reviews=[
+                review("chatgpt-codex-connector[bot]", commit_id=HEAD),
+                review("copilot-pull-request-reviewer[bot]", commit_id=HEAD),
+            ],
+            check_runs=[stale_success, current_success],
+        )
+        self.assertTrue(both["amazon_q"])
+        self.assertTrue(
+            gate.should_ping_amazon_q(
+                reviews=[],
+                issue_comments=[],
+                review_comments=[],
+                check_runs=[stale_success],
+                head_sha=HEAD,
+                head_since=SINCE,
+            )
+        )
+        self.assertFalse(
+            gate.should_ping_amazon_q(
+                reviews=[],
+                issue_comments=[],
+                review_comments=[],
+                check_runs=[stale_success, current_success],
+                head_sha=HEAD,
+                head_since=SINCE,
+            )
+        )
+        stale_queued = {
+            "name": "Amazon Q Developer",
+            "status": "queued",
+            "conclusion": None,
+            "head_sha": "old",
+        }
+        self.assertTrue(
+            gate.should_ping_amazon_q(
+                reviews=[],
+                issue_comments=[],
+                review_comments=[],
+                check_runs=[stale_queued],
                 head_sha=HEAD,
                 head_since=SINCE,
             )
