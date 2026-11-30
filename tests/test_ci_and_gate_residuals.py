@@ -1,9 +1,11 @@
 """Pins this file runs itself.
 
 check_json reports invalid JSON and ignores non-JSON paths. A ledger rule must be a
-non-empty string, and source_hashes must be a list. An unclosed HTML comment and a
-tab-indented example stay out of the approval gate. A corrupt or empty precall snapshot
-is marked absent, and a prompt source is named by hash.
+non-empty string, and source_hashes must be a list. An unclosed HTML comment stays
+out of the approval gate. prose_only blanks a tab-indented example; the approval
+patterns are anchored at column zero, so that blanking is not what keeps the gate
+closed. A corrupt or empty precall snapshot is marked absent, and a prompt source
+is named by hash.
 
 These are not a remainder of pins already on merge base
 63ae39c3bc33dc8c8b4f05e5ff3dacbcb51d7184. That commit refuses SECRET in the recorder
@@ -134,7 +136,11 @@ class LedgerRuleAndHashTypes(unittest.TestCase):
 
 
 class TheOtherFailClosedBlankingStrategies(unittest.TestCase):
-    """An unclosed HTML comment and a tab-indented example are the cases this class pins.
+    """An unclosed HTML comment is the gate case this class pins.
+
+    A tab-indented example is pinned only as blanked prose. The approval patterns
+    are anchored at the start of a line, so a tab-prefixed example cannot match
+    them, and approval_failures does not observe that branch.
 
     An unclosed fence is not pinned on merge base 63ae39c3bc33dc8c8b4f05e5ff3dacbcb51d7184.
     """
@@ -156,7 +162,7 @@ class TheOtherFailClosedBlankingStrategies(unittest.TestCase):
         )
         self.assertTrue(self.failures(body), "an unclosed HTML comment let a later signature open the gate")
 
-    def test_a_tab_indented_example_does_not_sign_the_record(self):
+    def test_a_tab_indented_example_is_blanked(self):
         body = (
             "# Draft\n\nExample:\n\n"
             "\t**Status:** APPROVED\n"
@@ -181,7 +187,6 @@ class TheOtherFailClosedBlankingStrategies(unittest.TestCase):
                 "",
             ],
         )
-        self.assertTrue(self.failures(body), "a tab-indented example opened the gate")
 
 
 class PrecallAndPromptSource(unittest.TestCase):
