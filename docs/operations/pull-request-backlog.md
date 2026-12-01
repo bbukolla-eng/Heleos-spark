@@ -55,10 +55,14 @@ approval, stale-review dismissal, resolved threads, strict base compatibility an
 CodeQL. No bypass actors. Native merge method is merge only. Missing required
 publisher contexts remain blockers even if the visible completed jobs are green.
 
-At snapshot, 25 and 20 had pending native MERGE requests; 13, 14 and 16 had
-legacy automerge labels. The new workflow guard does not itself cancel prior
-requests. No backlog enrollment or protection change was performed during this
-triage. These requests must be individually reconciled before unattended rollout.
+At snapshot, 25 and 20 had pending native MERGE requests. The snapshot file
+records no labels. Issue timelines show `automerge` on 13, 14, and 16, each
+added by bbukolla-eng on 2026-09-06 and not removed: 13 event 30653795005 at
+21:25:30Z, 14 event 30653794436 at 21:25:28Z, and 16 event 30654098956 at
+21:38:52Z. Those labels were already present at the 2026-09-23 snapshot. The
+new workflow guard does not itself cancel prior requests. No backlog enrollment
+or protection change was performed during this triage. These requests must be
+individually reconciled before unattended rollout.
 
 ## This pass
 
