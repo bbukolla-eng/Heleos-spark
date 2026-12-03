@@ -18,9 +18,24 @@ closed without merge on 2026-09-23), not a continuation of its custom app.
 - GitHub-only automatic fix triggering is not implemented. Enabling CodeRabbit
   Autofix makes the feature available; it does not prove unattended invocation,
   entitlement, a deterministic two-attempt limit or a successful fix/merge cycle.
-- Native GitHub auto-merge is enabled; only merge commits are allowed. Existing
-  required reviews, checks, resolved threads, stale dismissal, last-push approval
-  and CodeQL protection remain. Fix authors cannot supply independent approval.
+- On 2026-12-03, `gh api repos/bbukolla-eng/Heleos-spark` reported
+  `allow_auto_merge` true, `allow_merge_commit` true, `allow_squash_merge`
+  false, and `allow_rebase_merge` false. Active ruleset Sparky-9 (id 22285340,
+  updated 2026-09-23T00:56:55Z,
+  https://github.com/bbukolla-eng/Heleos-spark/rules/22285340) targets the
+  default branch. Its pull request rule requires one approving review, dismisses
+  stale reviews on push, requires review thread resolution, sets
+  `require_last_push_approval` and
+  `require_extra_approval_for_unattributed_changes`, and allows only merge.
+  Required status checks are strict and name `checks`, `Amazon Q Developer`,
+  `copilot-pull-request-reviewer`, and `ai-reviewers`. The code scanning rule
+  names CodeQL with security alerts `high_or_higher` and alerts `errors`. The
+  classic branch protection endpoint returned 403 on that read. GitHub documents
+  the two pull request fields at https://docs.github.com/en/rest/repos/rules:
+  `require_last_push_approval` requires the latest reviewable push to be
+  approved by someone other than the person who pushed it, and
+  `require_extra_approval_for_unattributed_changes` requires one more approving
+  review when Copilot opens a pull request with no human collaborator.
 
 Never skip tests, weaken protections, force push or change approved mechanical
 rules/security/project scope automatically. Ask the owner for those decisions.
